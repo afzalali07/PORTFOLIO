@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -12,6 +12,8 @@ import {
   LayoutGrid,
   Layers,
   MoreHorizontal,
+  Pause,
+  Play,
   Printer,
   ShieldAlert,
   ShieldCheck,
@@ -184,6 +186,13 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
   const [filter, setFilter] = useState<CategoryFilter>('All');
   const [viewMode, setViewMode] = useState<'deck' | 'grid'>('deck');
   const [deckIndex, setDeckIndex] = useState(0);
+  const [screenIndex, setScreenIndex] = useState(0);
+  const [autoCycle, setAutoCycle] = useState(true);
+  const [deckHover, setDeckHover] = useState(false);
+  const [spreadOpen, setSpreadOpen] = useState(false);
+  const [spreadPinned, setSpreadPinned] = useState(false);
+  const leaveTimerRef = useRef<number | null>(null);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50 });
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [likesMap, setLikesMap] = useState<Record<string, { count: number; liked: boolean }>>(() => {
     try {
@@ -206,34 +215,87 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
 
   useEffect(() => {
     setDeckIndex(0);
+    setScreenIndex(0);
   }, [filter]);
 
-  // Sync sticky left panel with whichever project card is centered during scroll
   useEffect(() => {
-    if (viewMode !== 'deck') return;
-    const cards = Array.from(
-      document.querySelectorAll<HTMLElement>('.syed-project-card[data-deck-idx]')
-    );
-    if (cards.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const idx = Number((entry.target as HTMLElement).dataset.deckIdx);
-            if (!Number.isNaN(idx)) setDeckIndex(idx);
-          }
-        }
-      },
-      { rootMargin: '-38% 0px -45% 0px', threshold: 0.1 }
-    );
-
-    cards.forEach((c) => observer.observe(c));
-    return () => observer.disconnect();
-  }, [viewMode, filter]);
+    setScreenIndex(0);
+  }, [deckIndex]);
 
   const activeDeckProject =
     filteredProjects[deckIndex] ?? filteredProjects[0] ?? PROJECTS[0];
+
+  const isDeckSpread = spreadOpen || spreadPinned;
+
+  const handleStageEnter = () => {
+    if (leaveTimerRef.current) {
+      window.clearTimeout(leaveTimerRef.current);
+      leaveTimerRef.current = null;
+    }
+    setDeckHover(true);
+    if (window.innerWidth > 1040) {
+      setSpreadOpen(true);
+    }
+  };
+
+  const handleStageLeave = () => {
+    resetCardTilt();
+    leaveTimerRef.current = window.setTimeout(() => {
+      setSpreadOpen(false);
+    }, 140);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (leaveTimerRef.current) window.clearTimeout(leaveTimerRef.current);
+    };
+  }, []);
+
+  // Auto-cycle screenshots inside the active Deck card
+  useEffect(() => {
+    if (viewMode !== 'deck' || deckHover || isDeckSpread || activeModalSlug) return;
+    const totalShots = activeDeckProject.screenshots.length;
+    if (totalShots <= 1) return;
+    const id = setInterval(() => {
+      setScreenIndex((s) => (s + 1) % totalShots);
+    }, 1900);
+    return () => clearInterval(id);
+  }, [viewMode, deckHover, isDeckSpread, activeModalSlug, activeDeckProject]);
+
+  // Auto-advance the 3D card deck smoothly when Auto-Play is on and user isn't hovering
+  useEffect(() => {
+    if (
+      viewMode !== 'deck' ||
+      !autoCycle ||
+      deckHover ||
+      isDeckSpread ||
+      activeModalSlug ||
+      filteredProjects.length <= 1
+    ) {
+      return;
+    }
+    const id = setInterval(() => {
+      setDeckIndex((i) => (i + 1) % filteredProjects.length);
+    }, 4400);
+    return () => clearInterval(id);
+  }, [viewMode, autoCycle, deckHover, isDeckSpread, activeModalSlug, filteredProjects.length]);
+
+  const handleCardPointerMove = (e: React.MouseEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width;
+    const ny = (e.clientY - rect.top) / rect.height;
+    setTilt({
+      rx: (0.5 - ny) * 7,
+      ry: (nx - 0.5) * 9,
+      gx: nx * 100,
+      gy: ny * 100,
+    });
+  };
+
+  const resetCardTilt = () => {
+    setDeckHover(false);
+    setTilt({ rx: 0, ry: 0, gx: 50, gy: 50 });
+  };
 
   const modalProject: ProjectItem | undefined = activeModalSlug
     ? PROJECTS.find((p) => p.slug === activeModalSlug)
@@ -335,22 +397,63 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
           </div>
         </div>
 
-        {/* Mode 1: Syed's 70% Sticky Left Tagline + Counter + Royal-Blue Card Deck */}
+        {/* Continuous gliding project ticker ribbon */}
+        <div className="work-ticker-wrap" aria-label="Quick project ticker">
+          <div className="work-ticker-track">
+            {[...filteredProjects, ...filteredProjects].map((p, i) => {
+              const realIdx = i % filteredProjects.length;
+              const isCurr = viewMode === 'deck' && realIdx === deckIndex;
+              return (
+                <button
+                  key={`${p.slug}-${i}`}
+                  type="button"
+                  className={`work-ticker-item ${isCurr ? 'is-current' : ''}`}
+                  onClick={() => {
+                    if (viewMode === 'deck') {
+                      setDeckIndex(realIdx);
+                    } else {
+                      onOpenProject(p.slug);
+                    }
+                  }}
+                >
+                  <span className="work-ticker-num">0{realIdx + 1}</span>
+                  <span>
+                    {p.title} <em>{p.italicPart}</em>
+                  </span>
+                  <small>{p.badge}</small>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Mode 1: Interactive 3D Stacked Card Deck with Live Screenshot Cycling */}
         {viewMode === 'deck' ? (
           <div className="syed-deck-layout">
             <div className="syed-deck-sticky">
-              <span className="syed-deck-badge">{activeDeckProject.badge}</span>
-              <h3 className="syed-deck-title">
-                {activeDeckProject.title}{' '}
-                {activeDeckProject.italicPart && <em>{activeDeckProject.italicPart}</em>}
-              </h3>
-              <p className="syed-deck-tagline">{activeDeckProject.tagline}</p>
-              <p className="syed-deck-summary">{activeDeckProject.summary}</p>
+              <div className="syed-deck-progress-track" aria-hidden="true">
+                <div
+                  className="syed-deck-progress-fill"
+                  style={{
+                    width: `${((deckIndex + 1) / Math.max(1, filteredProjects.length)) * 100}%`,
+                  }}
+                />
+              </div>
 
-              <div className="syed-deck-tags">
-                {activeDeckProject.techStack.map((t) => (
-                  <span key={t}>{t}</span>
-                ))}
+              <div key={activeDeckProject.slug} className="syed-deck-copy-anim">
+                <span className="syed-deck-badge">{activeDeckProject.badge}</span>
+                <h3 className="syed-deck-title">
+                  {activeDeckProject.title}{' '}
+                  {activeDeckProject.italicPart && <em>{activeDeckProject.italicPart}</em>}
+                </h3>
+                <p className="syed-deck-tagline">{activeDeckProject.tagline}</p>
+                <p className="syed-deck-summary">{activeDeckProject.summary}</p>
+
+                <div className="syed-deck-tags">
+                  {activeDeckProject.techStack.map((t) => (
+                    <span key={t}>{t}</span>
+                  ))}
+                </div>
               </div>
 
               <div className="syed-deck-nav">
@@ -385,20 +488,155 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   Inspect <ArrowUpRight size={14} />
                 </button>
               </div>
+
+              <div className="syed-deck-mode-row">
+                <button
+                  type="button"
+                  className={`syed-autoplay-pill syed-fanall-pill ${isDeckSpread ? 'is-running' : ''}`}
+                  onClick={() => setSpreadPinned((s) => !s)}
+                  title="Fan out all projects side-by-side"
+                >
+                  <LayoutGrid size={12} />
+                  <span>{isDeckSpread ? 'Spread' : 'Fan All'}</span>
+                </button>
+                <button
+                  type="button"
+                  className={`syed-autoplay-pill ${autoCycle && !deckHover && !isDeckSpread ? 'is-running' : ''}`}
+                  onClick={() => setAutoCycle((a) => !a)}
+                  title={autoCycle ? 'Pause auto-cycling' : 'Resume auto-cycling'}
+                >
+                  {autoCycle ? <Pause size={12} /> : <Play size={12} />}
+                  <span>{autoCycle ? (deckHover || isDeckSpread ? 'Paused' : 'Auto') : 'Manual'}</span>
+                </button>
+              </div>
+
+              {/* Animated countdown bar showing live cycle progress */}
+              {autoCycle && !deckHover && !isDeckSpread && !activeModalSlug && (
+                <div key={`sweep-${deckIndex}`} className="syed-cycle-bar">
+                  <div className="syed-cycle-bar-fill" />
+                </div>
+              )}
+
+              {/* Quick-jump project dots */}
+              <div className="syed-deck-dots" aria-label="Jump to project">
+                {filteredProjects.map((p, idx) => (
+                  <button
+                    key={p.slug}
+                    type="button"
+                    className={`syed-deck-dot ${idx === deckIndex ? 'is-active' : ''}`}
+                    onClick={() => setDeckIndex(idx)}
+                    title={`${p.title} ${p.italicPart ?? ''}`}
+                    aria-label={`Select ${p.title}`}
+                  />
+                ))}
+              </div>
             </div>
 
-            <div className="syed-deck-cards">
+            <div
+              className={`syed-deck-stage ${isDeckSpread ? 'is-spread' : 'syed-stage-float'}`}
+              onMouseEnter={handleStageEnter}
+              onMouseLeave={handleStageLeave}
+            >
               {filteredProjects.map((project, idx) => {
-                const isActive = idx === deckIndex;
+                const total = filteredProjects.length;
+                const rel = (idx - deckIndex + total) % total;
+                const isFront = rel === 0;
+                const isBackCard = rel > 0 && rel <= 3;
+
+                // Spread grid geometry (all filtered cards broadly visible side-by-side on hover)
+                const cols = total <= 2 ? total : total <= 4 ? 2 : 4;
+                const rows = Math.ceil(total / cols);
+                const col = idx % cols;
+                const row = Math.floor(idx / cols);
+                const gapPctX = 2.2;
+                const gapPctY = 3.6;
+                const cardW = (100 - gapPctX * (cols - 1)) / cols;
+                const cardH = (100 - gapPctY * (rows - 1)) / rows;
+                const spreadLeft = col * (cardW + gapPctX);
+                const spreadTop = row * (cardH + gapPctY);
+
+                // Stacked deck geometry when idle
+                const depth = rel === 0 ? 0 : isBackCard ? rel : 4;
+                const translateY = depth * 18;
+                const translateX = depth * 24;
+                const scale = 1 - depth * 0.03;
+                const rotate = depth === 0 ? 0 : depth % 2 === 1 ? 2.2 : -1.6;
+                const opacity = rel === 0 ? 1 : isBackCard ? Math.max(0.45, 1 - depth * 0.2) : 0;
+
+                const cardStyle: React.CSSProperties = isDeckSpread
+                  ? {
+                      left: `${spreadLeft}%`,
+                      top: `${spreadTop}%`,
+                      width: `${cardW}%`,
+                      height: `${cardH}%`,
+                      right: 'auto',
+                      transform:
+                        idx === deckIndex
+                          ? 'translate3d(0, 0, 0) scale(1.025)'
+                          : 'translate3d(0, 0, 0) scale(1)',
+                      zIndex: idx === deckIndex ? 35 : 10 + idx,
+                      opacity: 1,
+                      pointerEvents: 'auto',
+                    }
+                  : isFront
+                  ? {
+                      transform: `perspective(1100px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translate3d(0, 0, 0) scale(1)`,
+                      zIndex: 30,
+                      opacity: 1,
+                    }
+                  : {
+                      transform: `perspective(1100px) translate3d(${translateX}px, ${translateY}px, ${-depth * 30}px) rotate(${rotate}deg) scale(${scale})`,
+                      zIndex: 30 - depth,
+                      opacity,
+                      pointerEvents: isBackCard ? 'auto' : 'none',
+                    };
+
+                const activeShot =
+                  !isDeckSpread && isFront
+                    ? project.screenshots[screenIndex % project.screenshots.length]
+                    : project.screenshots[0];
+
                 return (
                   <article
                     key={project.slug}
                     data-deck-idx={idx}
-                    className={`syed-project-card ${isActive ? 'is-focused' : ''}`}
-                    onMouseEnter={() => setDeckIndex(idx)}
-                    onClick={() => onOpenProject(project.slug)}
-                    data-cursor="View project"
+                    style={cardStyle}
+                    className={`syed-project-card syed-stacked-card ${
+                      isDeckSpread
+                        ? `is-spread-card ${idx === deckIndex ? 'is-focused' : ''}`
+                        : isFront
+                        ? 'is-focused'
+                        : 'is-peeking'
+                    }`}
+                    onMouseEnter={() => {
+                      if (isDeckSpread) {
+                        setDeckIndex(idx);
+                      } else if (isFront) {
+                        setDeckHover(true);
+                      }
+                    }}
+                    onMouseMove={(e) => {
+                      if (!isDeckSpread && isFront) handleCardPointerMove(e);
+                    }}
+                    onClick={() => {
+                      if (isDeckSpread || isFront) {
+                        onOpenProject(project.slug);
+                      } else {
+                        setDeckIndex(idx);
+                      }
+                    }}
+                    data-cursor={isDeckSpread || isFront ? 'View project' : 'Bring to front'}
                   >
+                    {!isDeckSpread && isFront && (
+                      <div
+                        className="syed-card-glint"
+                        style={{
+                          background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(251, 191, 36, 0.2), transparent 55%)`,
+                        }}
+                        aria-hidden="true"
+                      />
+                    )}
+
                     <div className="syed-card-head">
                       <div>
                         <span className="syed-card-index">0{idx + 1}</span>
@@ -407,31 +645,62 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                         </h4>
                       </div>
                       <span className="syed-card-open-pill">
-                        {project.screenshots.length} screens <ArrowUpRight size={14} />
+                        {isDeckSpread
+                          ? project.badge
+                          : isFront
+                          ? `Screen ${(screenIndex % project.screenshots.length) + 1}/${
+                              project.screenshots.length
+                            }`
+                          : `${project.screenshots.length} screens`}{' '}
+                        <ArrowUpRight size={14} />
                       </span>
                     </div>
 
                     <div className="syed-card-screen-wrap">
                       <img
-                        src={project.screenshots[0].src}
+                        key={activeShot.src}
+                        src={activeShot.src}
                         alt={`${project.title} preview`}
+                        className={!isDeckSpread && isFront ? 'syed-screen-kenburns' : ''}
                         loading="lazy"
                       />
                     </div>
 
-                    {renderInlineDemo(project)}
+                    {!isDeckSpread && isFront && project.screenshots.length > 1 && (
+                      <div
+                        className="syed-screen-dots"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {project.screenshots.map((shot, sIdx) => (
+                          <button
+                            key={shot.src}
+                            type="button"
+                            className={
+                              sIdx === screenIndex % project.screenshots.length
+                                ? 'is-active'
+                                : ''
+                            }
+                            onClick={() => setScreenIndex(sIdx)}
+                            aria-label={`View screen ${sIdx + 1}`}
+                          />
+                        ))}
+                      </div>
+                    )}
+
+                    {!isDeckSpread && isFront && renderInlineDemo(project)}
                   </article>
                 );
               })}
             </div>
           </div>
         ) : (
-          /* Mode 2: Hari's 2-Column Pastel Card Grid with Notched Corner Buttons */
-          <div className="hari-work-grid">
-            {filteredProjects.map((project) => (
+          /* Mode 2: Hari's 2-Column Pastel Card Grid with Staggered Reveal & Notched Buttons */
+          <div key={filter} className="hari-work-grid">
+            {filteredProjects.map((project, idx) => (
               <article
                 key={project.slug}
-                className="hari-work-card"
+                className="hari-work-card hari-card-reveal"
+                style={{ animationDelay: `${idx * 60}ms` }}
                 onClick={() => onOpenProject(project.slug)}
               >
                 <div

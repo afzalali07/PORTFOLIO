@@ -78,18 +78,19 @@ export const PROFILE = {
   heroBio:
     'I develop scalable web applications for institutions, production systems and Gen AI.',
   aboutBio:
-    'I am a Computer Science and Engineering undergraduate (9.54 CGPA) and Generative AI Intern who bridges production-grade full-stack engineering with applied AI. From architecting real-time campus and manufacturing platforms with React, Next.js, Node.js, Spring Boot, and MySQL to shipping citation-grounded RAG pipelines with ChromaDB and pre-payment Isolation Forest fraud detection in FastAPI, I build systems engineered for clarity, speed, and reliability.',
+    'I am a Computer Science and Engineering undergraduate (9.54 CGPA) and Generative AI enthusiast focused on building systems people rely on every day. I design and ship institutional sites, campus ERP sites, and production management platforms—alongside intelligent document assistants and pre-payment safety layers—engineered for clarity, scale, and real-world reliability.',
   aboutInlineLinks: [
-    { match: 'manufacturing platforms', slug: 'kr-mill' },
-    { match: 'campus', slug: 'coe-system' },
-    { match: 'RAG pipelines', slug: 'documind-ai' },
-    { match: 'fraud detection', slug: 'payguard-ai' },
+    { match: 'institutional sites', slug: 'feedback-ims' },
+    { match: 'ERP sites', slug: 'coe-system' },
+    { match: 'production', slug: 'kr-mill' },
+    { match: 'document assistants', slug: 'documind-ai' },
   ],
-  location: 'Chennai, India',
-  originCity: 'Tirunelveli, Tamil Nadu',
+  location: 'Tirunelveli, India',
+  originCity: 'Tamil Nadu, India',
   timezone: 'Asia/Kolkata',
   availability: 'Open to internships & full-time roles',
   portrait: '/assets/portrait.jpg',
+  profilePortrait: '/assets/profile-portrait.jpg',
   resumeUrl: '/assets/Afzal_Ali_Resume.pdf',
   email: 'afzalalikah@gmail.com',
   phone: '+91 97512 34707',
@@ -102,7 +103,7 @@ export const PROFILE = {
     gfg: 'https://www.geeksforgeeks.org/profile/afzalafpnn',
     gfgHandle: 'afzalafpnn',
     skillrack:
-      'https://www.skillrack.com/faces/resume.xhtml?id=493293&key=40a99f26d93e1d9c112484e5ae75ce8137b2e8',
+      'https://www.skillrack.com/faces/resume.xhtml?id=493293&key=40a9f99f26d93e1d9c112484e5ae75ce8137b2e8',
   },
   flipBackHighlights: [
     '9.54 / 10 CGPA · B.E. CSE',
@@ -130,7 +131,7 @@ export const PROJECTS: ProjectItem[] = [
     techStack: ['Next.js', 'React.js', 'Prisma', 'MySQL'],
     githubUrl: 'https://github.com/Syed-git-07/KR-Mill-Exports',
     liveUrl: 'https://krexports.org/kr-production-app',
-    accentPastel: '#dfe9fb',
+    accentPastel: '#e6ebf3',
     screenshots: [
       { src: '/assets/projects/kr-mill/1.png', caption: 'Module Launchpad — Masters, Preparatory & Post-Preparatory' },
       { src: '/assets/projects/kr-mill/2.png', caption: 'Machine & Department Configuration View' },
@@ -156,7 +157,7 @@ export const PROJECTS: ProjectItem[] = [
     categories: ['Generative AI', 'Full Stack'],
     techStack: ['FastAPI', 'React.js', 'ChromaDB', 'RAG', 'AI Agents', 'Hugging Face Spaces'],
     githubUrl: 'https://github.com/afzalali07/RAG-DocumindAI',
-    accentPastel: '#e6e4fb',
+    accentPastel: '#f7ead2',
     interactiveDemo: 'documind',
     screenshots: [
       { src: '/assets/projects/documind-ai/1.png', caption: 'RAG Chat Workspace with Grounded Entity Extraction' },
@@ -184,7 +185,7 @@ export const PROJECTS: ProjectItem[] = [
     categories: ['Generative AI', 'Backend & Security', 'Full Stack'],
     techStack: ['Next.js', 'FastAPI', 'MongoDB Atlas', 'Isolation Forest'],
     githubUrl: 'https://github.com/afzalali07/PAYGAURD-AI-',
-    accentPastel: '#e1f0ef',
+    accentPastel: '#ebe5d8',
     interactiveDemo: 'payguard',
     screenshots: [
       { src: '/assets/projects/payguard-ai/1.png', caption: 'Secure Access & Pre-Payment Intelligence Entry' },
@@ -212,7 +213,7 @@ export const PROJECTS: ProjectItem[] = [
     techStack: ['Flutter', 'FastAPI', 'Flask', 'Python', 'CUPS', 'MySQL'],
     githubUrl: 'https://github.com/RamPrasathM-2005/Autonomous-Printer',
     liveUrl: 'https://nec.edu.in/achuppori/',
-    accentPastel: '#e3f0e5',
+    accentPastel: '#f5e8cc',
     interactiveDemo: 'achuppori',
     screenshots: [
       { src: '/assets/projects/achuppori/1.png', caption: 'Live Document Upload & Department Station Selector' },
@@ -268,7 +269,7 @@ export const PROJECTS: ProjectItem[] = [
     techStack: ['React.js', 'Node.js', 'Express.js', 'MySQL'],
     githubUrl: 'https://github.com/EsakkiDurai105/Eduvault-Ims-Project/tree/feature/academic-feedback',
     liveUrl: 'https://erp.nec.edu.in/ims/student/feedback',
-    accentPastel: '#e4eaf8',
+    accentPastel: '#e4e9f2',
     screenshots: [
       { src: '/assets/projects/feedback-ims/1.png', caption: 'Admin Control Panel — Feedback Cycle Hub' },
       { src: '/assets/projects/feedback-ims/2.png', caption: 'Feedback Type & Question Bank Setup' },
@@ -321,7 +322,7 @@ export const PROJECTS: ProjectItem[] = [
     categories: ['Backend & Security'],
     techStack: ['Java', 'Spring Boot', 'Spring Security', 'SQLite'],
     githubUrl: 'https://github.com/afzalali07/EXPENSE-TRACKER-',
-    accentPastel: '#eae6f8',
+    accentPastel: '#f2e8d5',
     screenshots: [
       { src: '/assets/projects/expense-tracker/1.png', caption: 'Spring Security Login & Account Access' },
       { src: '/assets/projects/expense-tracker/2.png', caption: 'Personal Finance Summary Dashboard' },

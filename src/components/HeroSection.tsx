@@ -8,7 +8,7 @@ interface HeroSectionProps {
   onOpenAiConcierge: () => void;
 }
 
-const FEATURED_FAN_SLUGS = ['kr-mill', 'documind-ai', 'payguard-ai', 'achuppori'];
+const FEATURED_FAN_SLUGS = ['kr-mill', 'documind-ai', 'feedback-ims', 'achuppori'];
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
   onNavigateSection,
@@ -59,7 +59,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         >
           <div className="ed-splash-center">
             <span className="ed-splash-phrase">
-              Ideas into
+              Code into
               <span className="ed-splash-cards" aria-hidden="true">
                 {fanProjects.slice(0, 3).map((p, i) => (
                   <img
@@ -70,7 +70,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   />
                 ))}
               </span>
-              <em>things that move.</em>
+              <em>systems that think.</em>
             </span>
           </div>
           <div className="ed-splash-sub">
@@ -130,15 +130,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   onClick={() => onOpenProject(project.slug)}
                   aria-label={`Open ${project.title} project`}
                 >
-                  <img
-                    src={project.screenshots[0].src}
-                    alt={project.title}
-                    loading="eager"
-                  />
-                  <span className="ed-fan-caption">
-                    <strong>{project.title}</strong>
-                    <small>{project.badge}</small>
-                  </span>
+                  <div className="ed-fan-card-visual">
+                    <img
+                      src={project.screenshots[0].src}
+                      alt={project.title}
+                      loading="eager"
+                    />
+                    <span className="ed-fan-caption">
+                      <strong>{project.title}</strong>
+                      <small>{project.badge}</small>
+                    </span>
+                  </div>
                 </button>
               ))}
             </div>

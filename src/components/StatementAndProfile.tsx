@@ -21,8 +21,8 @@ export const StatementAndProfile: React.FC<StatementAndProfileProps> = ({
   const [reelIndex, setReelIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [revealRatio, setRevealRatio] = useState(0.45);
+  const [lensTilt, setLensTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 40, hovered: false });
   const profileRef = useRef<HTMLElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const reelProjects = REEL_SLUGS.map(
     (s) => PROJECTS.find((p) => p.slug === s) ?? PROJECTS[0]
@@ -51,132 +51,35 @@ export const StatementAndProfile: React.FC<StatementAndProfileProps> = ({
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Syed's stippled dot-matrix portrait canvas generated from Afzal's actual portrait
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+  const handleLensMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width;
+    const ny = (e.clientY - rect.top) / rect.height;
+    setLensTilt({
+      rx: (0.5 - ny) * 11,
+      ry: (nx - 0.5) * 13,
+      gx: nx * 100,
+      gy: ny * 100,
+      hovered: true,
+    });
+  };
 
-    const width = 420;
-    const height = 490;
-    canvas.width = width;
-    canvas.height = height;
-
-    interface Dot {
-      x: number;
-      y: number;
-      ox: number;
-      oy: number;
-      r: number;
-      alpha: number;
-    }
-
-    let dots: Dot[] = [];
-    let mouse = { x: -999, y: -999 };
-    let rafId = 0;
-
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.src = PROFILE.portrait;
-    img.onload = () => {
-      const off = document.createElement('canvas');
-      off.width = width;
-      off.height = height;
-      const octx = off.getContext('2d');
-      if (!octx) return;
-
-      // Cover crop portrait cleanly
-      const scale = Math.max(width / img.width, height / img.height);
-      const dw = img.width * scale;
-      const dh = img.height * scale;
-      const dx = (width - dw) / 2;
-      const dy = (height - dh) / 2;
-      octx.drawImage(img, dx, dy, dw, dh);
-
-      const data = octx.getImageData(0, 0, width, height).data;
-      const step = 7;
-      const nextDots: Dot[] = [];
-
-      for (let y = 6; y < height - 6; y += step) {
-        for (let x = 6; x < width - 6; x += step) {
-          const idx = (y * width + x) * 4;
-          const r = data[idx];
-          const g = data[idx + 1];
-          const b = data[idx + 2];
-          const luma = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-          // Skip near-white studio background so silhouette pops naturally
-          if (luma > 0.92) continue;
-          const radius = Math.max(0.9, (1 - luma) * 3.1);
-          nextDots.push({
-            x,
-            y,
-            ox: x,
-            oy: y,
-            r: radius,
-            alpha: Math.max(0.28, 1 - luma * 0.72),
-          });
-        }
-      }
-      dots = nextDots;
-    };
-
-    const onMove = (e: MouseEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      mouse = {
-        x: ((e.clientX - rect.left) / rect.width) * width,
-        y: ((e.clientY - rect.top) / rect.height) * height,
-      };
-    };
-    const onLeave = () => {
-      mouse = { x: -999, y: -999 };
-    };
-
-    canvas.addEventListener('mousemove', onMove);
-    canvas.addEventListener('mouseleave', onLeave);
-
-    const render = () => {
-      ctx.clearRect(0, 0, width, height);
-      for (let i = 0; i < dots.length; i++) {
-        const d = dots[i];
-        const dx = d.x - mouse.x;
-        const dy = d.y - mouse.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist < 56 && dist > 0.1) {
-          const force = (56 - dist) / 56;
-          d.x += (dx / dist) * force * 4.5;
-          d.y += (dy / dist) * force * 4.5;
-        } else {
-          d.x += (d.ox - d.x) * 0.14;
-          d.y += (d.oy - d.y) * 0.14;
-        }
-        ctx.fillStyle = `rgba(17, 36, 94, ${d.alpha})`;
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      rafId = requestAnimationFrame(render);
-    };
-    rafId = requestAnimationFrame(render);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      canvas.removeEventListener('mousemove', onMove);
-      canvas.removeEventListener('mouseleave', onLeave);
-    };
-  }, []);
+  const resetLens = () => {
+    setLensTilt({ rx: 0, ry: 0, gx: 50, gy: 40, hovered: false });
+  };
 
   // Build word tokens with inline deep links
   const renderScrollBio = () => {
     const words = PROFILE.aboutBio.split(' ');
     const litCount = Math.ceil(words.length * revealRatio);
     return words.map((word, idx) => {
-      const clean = word.toLowerCase().replace(/[.,]/g, '');
+      const clean = word.toLowerCase().replace(/[.,—]/g, '');
       let linkSlug: string | null = null;
-      if (clean === 'manufacturing' || clean === 'platforms') linkSlug = 'kr-mill';
-      if (clean === 'campus') linkSlug = 'coe-system';
-      if (clean === 'rag' || clean === 'pipelines') linkSlug = 'documind-ai';
-      if (clean === 'fraud' || clean === 'detection') linkSlug = 'payguard-ai';
+      if (clean === 'institutional') linkSlug = 'feedback-ims';
+      if (clean === 'erp') linkSlug = 'coe-system';
+      if (clean === 'production' || clean === 'management') linkSlug = 'kr-mill';
+      if (clean === 'document' || clean === 'assistants') linkSlug = 'documind-ai';
+      if (clean === 'pre-payment' || clean === 'safety') linkSlug = 'payguard-ai';
 
       const isLit = idx <= litCount;
       if (linkSlug) {
@@ -277,7 +180,7 @@ export const StatementAndProfile: React.FC<StatementAndProfileProps> = ({
         </div>
       </section>
 
-      {/* Syed's Profile: Stippled Dot-Matrix Portrait + Scroll-Read Bio + 3 Stat Rows */}
+      {/* Profile: 3D Depth-Tilt Portrait Lens + Scroll-Read Bio + 3 Stat Rows */}
       <section
         id="profile"
         ref={profileRef}
@@ -286,12 +189,43 @@ export const StatementAndProfile: React.FC<StatementAndProfileProps> = ({
       >
         <div className="ed-profile-grid">
           <div className="ed-dot-portrait-wrap">
-            <canvas
-              ref={canvasRef}
-              className="dot-portrait"
-              aria-label="Interactive stippled dot-matrix portrait of Afzal Ali"
-            />
-            <span className="dot-portrait-hint">Hover to ripple dot matrix</span>
+            <div
+              className="profile-lens-stage"
+              onMouseMove={handleLensMove}
+              onMouseLeave={resetLens}
+            >
+              <div className="profile-lens-aura" aria-hidden="true" />
+              <div
+                className={`profile-lens-card ${lensTilt.hovered ? 'is-hovered' : ''}`}
+                style={{
+                  transform: `perspective(950px) rotateX(${lensTilt.rx}deg) rotateY(${lensTilt.ry}deg) scale(${
+                    lensTilt.hovered ? 1.025 : 1
+                  })`,
+                }}
+              >
+                <img
+                  src={PROFILE.profilePortrait}
+                  alt={`${PROFILE.fullName} portrait`}
+                  className="profile-lens-img"
+                />
+                <div
+                  className="profile-lens-sheen"
+                  style={{
+                    background: `radial-gradient(circle at ${lensTilt.gx}% ${lensTilt.gy}%, rgba(251, 191, 36, 0.24), transparent 58%)`,
+                  }}
+                  aria-hidden="true"
+                />
+                <span className="lens-corner lc-tl" aria-hidden="true" />
+                <span className="lens-corner lc-tr" aria-hidden="true" />
+                <span className="lens-corner lc-bl" aria-hidden="true" />
+                <span className="lens-corner lc-br" aria-hidden="true" />
+                <div className="profile-lens-badge">
+                  <strong>{PROFILE.displayFirst} {PROFILE.displayLast}</strong>
+                  <span>{PROFILE.location}</span>
+                </div>
+              </div>
+            </div>
+            <span className="dot-portrait-hint">Move cursor for 3D depth tilt</span>
           </div>
 
           <div className="ed-profile-copy">
