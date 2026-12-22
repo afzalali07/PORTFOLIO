@@ -1,3 +1,5 @@
+import type { BrandLogoKey } from '../components/BrandLogo';
+
 export interface ProjectItem {
   slug: string;
   title: string;
@@ -64,8 +66,7 @@ export interface ToolItem {
     | 'Databases'
     | 'Generative AI'
     | 'Tools & DevOps';
-  monogram: string;
-  color: string;
+  logo: BrandLogoKey;
   row: 1 | 2;
 }
 
@@ -380,37 +381,54 @@ export const EDUCATION: EducationItem[] = [
 
 export const TOOLS: ToolItem[] = [
   // Row 1
-  { name: 'Java', category: 'Programming Languages', monogram: 'Jv', color: '#ea2d2e', row: 1 },
-  { name: 'Python', category: 'Programming Languages', monogram: 'Py', color: '#3776ab', row: 1 },
-  { name: 'TypeScript', category: 'Programming Languages', monogram: 'TS', color: '#3178c6', row: 1 },
-  { name: 'JavaScript', category: 'Programming Languages', monogram: 'JS', color: '#c79e00', row: 1 },
-  { name: 'C / C++', category: 'Programming Languages', monogram: 'C++', color: '#00599c', row: 1 },
-  { name: 'SQL', category: 'Programming Languages', monogram: 'SQL', color: '#0f52ba', row: 1 },
-  { name: 'React.js', category: 'Frontend', monogram: 'Re', color: '#0ea5e9', row: 1 },
-  { name: 'Next.js', category: 'Frontend', monogram: 'Nx', color: '#111827', row: 1 },
-  { name: 'Tailwind CSS', category: 'Frontend', monogram: 'TW', color: '#06b6d4', row: 1 },
-  { name: 'HTML5 & CSS3', category: 'Frontend', monogram: 'UI', color: '#e34f26', row: 1 },
-  { name: 'Spring Boot', category: 'Backend & APIs', monogram: 'SB', color: '#6db33f', row: 1 },
-  { name: 'Spring Security', category: 'Backend & APIs', monogram: 'SS', color: '#4d9221', row: 1 },
-  { name: 'Spring Data JPA', category: 'Backend & APIs', monogram: 'JPA', color: '#5b8c2a', row: 1 },
-  { name: 'Node.js', category: 'Backend & APIs', monogram: 'Nd', color: '#339933', row: 1 },
-  { name: 'Express.js', category: 'Backend & APIs', monogram: 'Ex', color: '#1f2937', row: 1 },
+  { name: 'Java', category: 'Programming Languages', logo: 'java', row: 1 },
+  { name: 'Python', category: 'Programming Languages', logo: 'python', row: 1 },
+  { name: 'TypeScript', category: 'Programming Languages', logo: 'typescript', row: 1 },
+  { name: 'JavaScript', category: 'Programming Languages', logo: 'javascript', row: 1 },
+  { name: 'C', category: 'Programming Languages', logo: 'c', row: 1 },
+  { name: 'C++', category: 'Programming Languages', logo: 'cpp', row: 1 },
+  { name: 'SQL', category: 'Programming Languages', logo: 'sql', row: 1 },
+  { name: 'React.js', category: 'Frontend', logo: 'react', row: 1 },
+  { name: 'Next.js', category: 'Frontend', logo: 'nextjs', row: 1 },
+  { name: 'Tailwind CSS', category: 'Frontend', logo: 'tailwind', row: 1 },
+  { name: 'HTML5', category: 'Frontend', logo: 'html5', row: 1 },
+  { name: 'CSS3', category: 'Frontend', logo: 'css3', row: 1 },
+  { name: 'Spring Boot', category: 'Backend & APIs', logo: 'springboot', row: 1 },
+  { name: 'Spring Security', category: 'Backend & APIs', logo: 'springsecurity', row: 1 },
+  { name: 'Spring Data JPA', category: 'Backend & APIs', logo: 'springdata', row: 1 },
+  { name: 'Node.js', category: 'Backend & APIs', logo: 'nodejs', row: 1 },
+  { name: 'Express.js', category: 'Backend & APIs', logo: 'express', row: 1 },
   // Row 2
-  { name: 'FastAPI', category: 'Backend & APIs', monogram: 'FA', color: '#009688', row: 2 },
-  { name: 'REST & JWT', category: 'Backend & APIs', monogram: 'JWT', color: '#d63aff', row: 2 },
-  { name: 'MySQL', category: 'Databases', monogram: 'My', color: '#00758f', row: 2 },
-  { name: 'MongoDB', category: 'Databases', monogram: 'Mg', color: '#47a248', row: 2 },
-  { name: 'SQLite', category: 'Databases', monogram: 'Sq', color: '#044a64', row: 2 },
-  { name: 'Prisma ORM', category: 'Databases', monogram: 'Pr', color: '#2d3748', row: 2 },
-  { name: 'ChromaDB', category: 'Databases', monogram: 'Ch', color: '#ff6f00', row: 2 },
-  { name: 'LLMs & RAG', category: 'Generative AI', monogram: 'RAG', color: '#1649d8', row: 2 },
-  { name: 'AI Agents', category: 'Generative AI', monogram: 'Ag', color: '#6366f1', row: 2 },
-  { name: 'Vector Search', category: 'Generative AI', monogram: 'VS', color: '#7c3aed', row: 2 },
-  { name: 'Docker & Compose', category: 'Tools & DevOps', monogram: 'Dk', color: '#2496ed', row: 2 },
-  { name: 'Jenkins CI/CD', category: 'Tools & DevOps', monogram: 'Jk', color: '#d24939', row: 2 },
-  { name: 'Git & GitHub', category: 'Tools & DevOps', monogram: 'Git', color: '#f05032', row: 2 },
-  { name: 'Maven & pytest', category: 'Tools & DevOps', monogram: 'PyT', color: '#0a9edc', row: 2 },
-  { name: 'Postman & VS Code', category: 'Tools & DevOps', monogram: 'PM', color: '#ff6c37', row: 2 },
+  { name: 'FastAPI', category: 'Backend & APIs', logo: 'fastapi', row: 2 },
+  { name: 'RESTful APIs', category: 'Backend & APIs', logo: 'openapi', row: 2 },
+  { name: 'JWT Auth', category: 'Backend & APIs', logo: 'jwt', row: 2 },
+  { name: 'MySQL', category: 'Databases', logo: 'mysql', row: 2 },
+  { name: 'MongoDB', category: 'Databases', logo: 'mongodb', row: 2 },
+  { name: 'SQLite', category: 'Databases', logo: 'sqlite', row: 2 },
+  { name: 'Prisma ORM', category: 'Databases', logo: 'prisma', row: 2 },
+  { name: 'ChromaDB', category: 'Databases', logo: 'chromadb', row: 2 },
+  { name: 'Hugging Face', category: 'Generative AI', logo: 'huggingface', row: 2 },
+  { name: 'LangChain', category: 'Generative AI', logo: 'langchain', row: 2 },
+  { name: 'PyTorch', category: 'Generative AI', logo: 'pytorch', row: 2 },
+  { name: 'Scikit-learn', category: 'Generative AI', logo: 'scikitlearn', row: 2 },
+  { name: 'Docker', category: 'Tools & DevOps', logo: 'docker', row: 2 },
+  { name: 'Jenkins', category: 'Tools & DevOps', logo: 'jenkins', row: 2 },
+  { name: 'Git', category: 'Tools & DevOps', logo: 'git', row: 2 },
+  { name: 'GitHub', category: 'Tools & DevOps', logo: 'github', row: 2 },
+  { name: 'Maven', category: 'Tools & DevOps', logo: 'maven', row: 2 },
+  { name: 'pytest', category: 'Tools & DevOps', logo: 'pytest', row: 2 },
+  { name: 'Postman', category: 'Tools & DevOps', logo: 'postman', row: 2 },
+  { name: 'VS Code', category: 'Tools & DevOps', logo: 'vscode', row: 2 },
+];
+
+export const CONCEPT_SKILLS = [
+  'Large Language Models (LLM)',
+  'Retrieval-Augmented Generation (RAG)',
+  'AI Agents',
+  'Embeddings',
+  'Vector Search',
+  'Responsive Web Design',
+  'Docker Compose',
 ];
 
 export const CERTIFICATES: CertificateItem[] = [

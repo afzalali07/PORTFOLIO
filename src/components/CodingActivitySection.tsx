@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Code2, Cpu, GitBranch, RefreshCw, Terminal } from 'lucide-react';
+import { ArrowUpRight, Layers, RefreshCw, RotateCcw, Square } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
+import { BrandLogo } from './BrandLogo';
 
 interface DayEntry {
   date: string;
@@ -45,6 +46,13 @@ export const CodingActivitySection: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [apiError, setApiError] = useState(false);
   const [inView, setInView] = useState(false);
+  const [cameraMode, setCameraMode] = useState<'auto' | 'top' | 'side'>('auto');
+  const [displayedViewLabel, setDisplayedViewLabel] = useState<'2D Top View' | 'Morphing 2D → 3D' | '3D Side View'>('2D Top View');
+
+  const cameraModeRef = useRef(cameraMode);
+  cameraModeRef.current = cameraMode;
+  const tiltRef = useRef(0);
+  const labelRef = useRef<'2D Top View' | 'Morphing 2D → 3D' | '3D Side View'>('2D Top View');
 
   const [selectedCell, setSelectedCell] = useState<{
     layer: 'GitHub' | 'LeetCode';
@@ -164,54 +172,83 @@ export const CodingActivitySection: React.FC = () => {
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     let rafId = 0;
 
-    const easeOutBack = (t: number) => {
-      const c1 = 1.45;
-      const c3 = c1 + 1;
-      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
-    };
+    const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+    const easeInOutCubic = (x: number) =>
+      x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 
-    const drawIsoCube = (
+    const drawMorphedCube = (
       cx: number,
       cy: number,
-      size: number,
+      tilt: number,
+      sqHalf: number,
+      isoSize: number,
       heightPx: number,
       topCol: string,
       leftCol: string,
-      rightCol: string
+      rightCol: string,
+      isSelected2D?: boolean
     ) => {
-      const dx = size * 0.88;
-      const dy = size * 0.44;
-      const topY = cy - heightPx;
+      const dx = isoSize * 0.88;
+      const dy = isoSize * 0.44;
+      const extrude = heightPx * tilt;
 
-      // Top face
+      // Top face 4 corners smoothly morph from flat 2D square (tilt=0) to 3D iso diamond (tilt=1)
+      const c0x = lerp(cx - sqHalf, cx, tilt);
+      const c0y = lerp(cy - sqHalf, cy - dy, tilt) - extrude;
+
+      const c1x = lerp(cx + sqHalf, cx + dx, tilt);
+      const c1y = lerp(cy - sqHalf, cy, tilt) - extrude;
+
+      const c2x = lerp(cx + sqHalf, cx, tilt);
+      const c2y = lerp(cy + sqHalf, cy + dy, tilt) - extrude;
+
+      const c3x = lerp(cx - sqHalf, cx - dx, tilt);
+      const c3y = lerp(cy + sqHalf, cy, tilt) - extrude;
+
+      if (tilt > 0.03) {
+        const b1x = lerp(cx + sqHalf, cx + dx, tilt);
+        const b1y = lerp(cy - sqHalf, cy, tilt);
+        const b2x = lerp(cx + sqHalf, cx, tilt);
+        const b2y = lerp(cy + sqHalf, cy + dy, tilt);
+        const b3x = lerp(cx - sqHalf, cx - dx, tilt);
+        const b3y = lerp(cy + sqHalf, cy, tilt);
+
+        // Front-left face
+        ctx.beginPath();
+        ctx.moveTo(c3x, c3y);
+        ctx.lineTo(c2x, c2y);
+        ctx.lineTo(b2x, b2y);
+        ctx.lineTo(b3x, b3y);
+        ctx.closePath();
+        ctx.fillStyle = leftCol;
+        ctx.fill();
+
+        // Front-right face
+        ctx.beginPath();
+        ctx.moveTo(c1x, c1y);
+        ctx.lineTo(c2x, c2y);
+        ctx.lineTo(b2x, b2y);
+        ctx.lineTo(b1x, b1y);
+        ctx.closePath();
+        ctx.fillStyle = rightCol;
+        ctx.fill();
+      }
+
+      // Top face (with subtle rounded feel in flat 2D)
       ctx.beginPath();
-      ctx.moveTo(cx, topY - dy);
-      ctx.lineTo(cx + dx, topY);
-      ctx.lineTo(cx, topY + dy);
-      ctx.lineTo(cx - dx, topY);
+      ctx.moveTo(c0x, c0y);
+      ctx.lineTo(c1x, c1y);
+      ctx.lineTo(c2x, c2y);
+      ctx.lineTo(c3x, c3y);
       ctx.closePath();
       ctx.fillStyle = topCol;
       ctx.fill();
 
-      // Left face
-      ctx.beginPath();
-      ctx.moveTo(cx - dx, topY);
-      ctx.lineTo(cx, topY + dy);
-      ctx.lineTo(cx, cy + dy);
-      ctx.lineTo(cx - dx, cy);
-      ctx.closePath();
-      ctx.fillStyle = leftCol;
-      ctx.fill();
-
-      // Right face
-      ctx.beginPath();
-      ctx.moveTo(cx + dx, topY);
-      ctx.lineTo(cx, topY + dy);
-      ctx.lineTo(cx, cy + dy);
-      ctx.lineTo(cx + dx, cy);
-      ctx.closePath();
-      ctx.fillStyle = rightCol;
-      ctx.fill();
+      if (isSelected2D && tilt < 0.35) {
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
     };
 
     const renderFrame = (now: number) => {
@@ -220,7 +257,59 @@ export const CodingActivitySection: React.FC = () => {
 
       const t = reducedMotion ? 0 : now * 0.001;
       const revealStart = revealStartRef.current ?? now;
-      const elapsedReveal = reducedMotion ? 10 : Math.max(0, (now - revealStart) * 0.001);
+      const elapsed = reducedMotion ? 10 : Math.max(0, (now - revealStart) * 0.001);
+
+      // Compute camera tilt (0 = 2D Top View, 1 = 3D Side View)
+      let targetTilt = 1;
+      if (reducedMotion) {
+        targetTilt = cameraModeRef.current === 'top' ? 0 : 1;
+        tiltRef.current = targetTilt;
+      } else if (cameraModeRef.current === 'top') {
+        targetTilt = 0;
+        tiltRef.current = lerp(tiltRef.current, targetTilt, 0.085);
+      } else if (cameraModeRef.current === 'side') {
+        targetTilt = 1;
+        tiltRef.current = lerp(tiltRef.current, targetTilt, 0.085);
+      } else {
+        // 'auto': Hold 2D Top View for 1.3s so viewer recognizes classic GitHub/LeetCode grid, then morph to 3D Side View
+        if (!inView) {
+          tiltRef.current = 0;
+        } else if (elapsed < 1.3) {
+          tiltRef.current = 0;
+        } else {
+          const morphProgress = Math.min(1, (elapsed - 1.3) / 1.55);
+          tiltRef.current = easeInOutCubic(morphProgress);
+        }
+      }
+
+      const tilt = Math.max(0, Math.min(1, tiltRef.current));
+      const nextLabel: '2D Top View' | 'Morphing 2D → 3D' | '3D Side View' =
+        tilt < 0.04 ? '2D Top View' : tilt > 0.96 ? '3D Side View' : 'Morphing 2D → 3D';
+      if (labelRef.current !== nextLabel) {
+        labelRef.current = nextLabel;
+        setDisplayedViewLabel(nextLabel);
+      }
+
+      // Draw subtle grid header captions that fade smoothly during 2D Top View
+      if (tilt < 0.85) {
+        const alpha2D = Math.max(0, 1 - tilt * 1.45);
+        ctx.save();
+        ctx.globalAlpha = alpha2D;
+        ctx.font = '600 13px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#15803d';
+        ctx.fillText(
+          `GitHub · ${githubData ? `${githubData.totalContributions} contributions in the last year` : '52-week heatmap'}`,
+          82,
+          74
+        );
+        ctx.fillStyle = '#b45309';
+        ctx.fillText(
+          `LeetCode · ${leetcodeData ? `${leetcodeData.totalSolved} problems solved · ${leetcodeData.totalSubmissions} submissions` : '52-week heatmap'}`,
+          82,
+          324
+        );
+        ctx.restore();
+      }
 
       const positions: {
         layer: 'GitHub' | 'LeetCode';
@@ -232,8 +321,9 @@ export const CodingActivitySection: React.FC = () => {
 
       const drawLayer = (
         data: DayEntry[],
-        originX: number,
-        originY: number,
+        topOriginY: number,
+        isoOriginX: number,
+        isoOriginY: number,
         palette: 'github' | 'leetcode',
         floatPhase: number
       ) => {
@@ -241,78 +331,102 @@ export const CodingActivitySection: React.FC = () => {
           palette === 'github' ? 'GitHub' : 'LeetCode';
         const cols = Math.ceil(data.length / 7);
         const rows = 7;
-        const stepX = 7.4;
-        const stepY = 3.9;
-        const cubeSize = 4.2;
-        const layerFloatY = reducedMotion ? 0 : Math.sin(t * 1.15 + floatPhase) * 3.2;
+
+        const topOriginX = 87;
+        const topStep = 15.2;
+        const sqHalf = 6.0;
+
+        const stepX = 8.25;
+        const stepY = 4.35;
+        const cubeSize = 4.8;
+        const layerFloatY =
+          reducedMotion || tilt < 0.2 ? 0 : Math.sin(t * 1.15 + floatPhase) * 3.2 * tilt;
 
         for (let w = 0; w < cols; w++) {
           for (let d = 0; d < rows; d++) {
             const entry = data[w * 7 + d];
             if (!entry) continue;
             const val = entry.count || 0;
-            const isoX = originX + (w - d) * stepX;
-            const isoY = originY + (w + d) * stepY + layerFloatY;
 
-            positions.push({ layer: layerName, week: w, day: d, x: isoX, y: isoY });
+            const topX = topOriginX + w * topStep;
+            const topY = topOriginY + d * topStep;
+            const isoX = isoOriginX + (w - d) * stepX;
+            const isoY = isoOriginY + (w + d) * stepY + layerFloatY;
+
+            const cx = lerp(topX, isoX, tilt);
+            const cy = lerp(topY, isoY, tilt);
+
+            positions.push({ layer: layerName, week: w, day: d, x: cx, y: cy });
 
             const isSelected =
               selectedRef.current.layer === layerName &&
               selectedRef.current.week === w &&
               selectedRef.current.day === d;
 
-            // Staggered diagonal wave entrance
-            const delay = w * 0.016 + d * 0.025 + (palette === 'leetcode' ? 0.25 : 0);
-            const rawProgress = inView ? Math.min(1, Math.max(0, (elapsedReveal - delay) / 0.55)) : 0;
-            const spring = inView ? Math.max(0, easeOutBack(rawProgress)) : 0;
-
             const baseH = val === 0 ? 2 : Math.min(34, 5 + val * 4.2);
 
-            // Living ambient wave on active cubes
             const ambientWave =
-              !reducedMotion && val > 0
-                ? Math.sin(t * 2.3 - w * 0.24 - d * 0.45 + floatPhase) * 1.8
+              !reducedMotion && val > 0 && tilt > 0.25
+                ? Math.sin(t * 2.3 - w * 0.24 - d * 0.45 + floatPhase) * 1.8 * tilt
                 : 0;
 
-            // Magnetic pointer hover ripple
             let hoverBoost = 0;
             if (pointerRef.current.active && !reducedMotion) {
               const dist = Math.hypot(
-                isoX - pointerRef.current.x,
-                isoY - baseH * 0.5 - pointerRef.current.y
+                cx - pointerRef.current.x,
+                cy - baseH * 0.4 * tilt - pointerRef.current.y
               );
               if (dist < 48) {
                 hoverBoost = ((48 - dist) / 48) * 10;
               }
             }
 
-            const h = Math.max(
-              1.6,
-              (2 + (baseH - 2) * spring) + ambientWave + hoverBoost
-            );
+            const h = Math.max(1.8, baseH + ambientWave + hoverBoost);
 
             if (isSelected) {
               const pulse = reducedMotion ? 0 : Math.sin(t * 4.2) * 2.6;
-              // Soft pulsing amber selection ring underneath selected cell
-              ctx.save();
-              ctx.beginPath();
-              ctx.ellipse(isoX, isoY + 1, 9 + pulse * 0.5, 4.5 + pulse * 0.25, 0, 0, Math.PI * 2);
-              ctx.strokeStyle = 'rgba(217, 119, 6, 0.72)';
-              ctx.lineWidth = 1.8;
-              ctx.stroke();
-              ctx.restore();
+              if (tilt > 0.35) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.ellipse(
+                  cx,
+                  cy + 1,
+                  (9 + pulse * 0.5) * tilt,
+                  (4.5 + pulse * 0.25) * tilt,
+                  0,
+                  0,
+                  Math.PI * 2
+                );
+                ctx.strokeStyle = 'rgba(217, 119, 6, 0.72)';
+                ctx.lineWidth = 1.8;
+                ctx.stroke();
+                ctx.restore();
+              }
 
-              drawIsoCube(
-                isoX,
-                isoY - (reducedMotion ? 0 : 2 + pulse * 0.5),
+              drawMorphedCube(
+                cx,
+                cy - (reducedMotion ? 0 : (2 + pulse * 0.5) * tilt),
+                tilt,
+                sqHalf + 0.8,
                 cubeSize + 0.9,
                 h + 7,
                 '#1e3a73',
                 '#0b1936',
-                '#142b55'
+                '#142b55',
+                true
               );
             } else if (val === 0) {
-              drawIsoCube(isoX, isoY, cubeSize, h, '#eae2d3', '#d7cdbb', '#e1d8c8');
+              drawMorphedCube(
+                cx,
+                cy,
+                tilt,
+                sqHalf,
+                cubeSize,
+                h,
+                '#eae2d3',
+                '#d7cdbb',
+                '#e1d8c8'
+              );
             } else if (palette === 'github') {
               const shades = [
                 ['#bbf7d0', '#86efac', '#4ade80'],
@@ -320,7 +434,7 @@ export const CodingActivitySection: React.FC = () => {
                 ['#16a34a', '#15803d', '#166534'],
               ];
               const tier = val <= 2 ? shades[0] : val <= 5 ? shades[1] : shades[2];
-              drawIsoCube(isoX, isoY, cubeSize, h, tier[0], tier[1], tier[2]);
+              drawMorphedCube(cx, cy, tilt, sqHalf, cubeSize, h, tier[0], tier[1], tier[2]);
             } else {
               const shades = [
                 ['#fde68a', '#fcd34d', '#fbbf24'],
@@ -328,14 +442,14 @@ export const CodingActivitySection: React.FC = () => {
                 ['#f59e0b', '#d97706', '#b45309'],
               ];
               const tier = val <= 2 ? shades[0] : val <= 5 ? shades[1] : shades[2];
-              drawIsoCube(isoX, isoY, cubeSize, h, tier[0], tier[1], tier[2]);
+              drawMorphedCube(cx, cy, tilt, sqHalf, cubeSize, h, tier[0], tier[1], tier[2]);
             }
           }
         }
       };
 
-      drawLayer(githubDays, 275, 118, 'github', 0);
-      drawLayer(leetcodeDays, 275, 385, 'leetcode', 1.8);
+      drawLayer(githubDays, 102, 300, 112, 'github', 0);
+      drawLayer(leetcodeDays, 354, 300, 365, 'leetcode', 1.8);
       cellScreenPositionsRef.current = positions;
 
       if (!reducedMotion) {
@@ -345,7 +459,7 @@ export const CodingActivitySection: React.FC = () => {
 
     rafId = requestAnimationFrame(renderFrame);
     return () => cancelAnimationFrame(rafId);
-  }, [githubDays, leetcodeDays, inView]);
+  }, [githubDays, leetcodeDays, inView, githubData, leetcodeData]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLCanvasElement>) => {
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
@@ -440,7 +554,7 @@ export const CodingActivitySection: React.FC = () => {
                 ? 'Syncing Live Stats…'
                 : apiError && !githubData
                 ? 'Coding Activity'
-                : 'Live Coding Activity · Synced via Serverless API'}
+                : 'Live Coding Activity'}
             </span>
             <h2 className="activity-headline">
               <a
@@ -501,9 +615,34 @@ export const CodingActivitySection: React.FC = () => {
                 ? ` (${leetcodeData.totalSubmissions} submissions · ${leetcodeData.activeDays} active days)`
                 : ''}
             </span>
-            <span className="tag-hint">
-              {githubData?.dateRangeLabel ?? 'Click canvas & use arrow keys to inspect cells'}
-            </span>
+            <div className="activity-camera-controls">
+              <button
+                type="button"
+                className={`cam-pill ${displayedViewLabel === '2D Top View' ? 'is-active' : ''}`}
+                onClick={() => setCameraMode('top')}
+              >
+                <Square size={12} /> 2D Top View
+              </button>
+              <button
+                type="button"
+                className={`cam-pill ${displayedViewLabel === '3D Side View' ? 'is-active' : ''}`}
+                onClick={() => setCameraMode('side')}
+              >
+                <Layers size={12} /> 3D Side View
+              </button>
+              <button
+                type="button"
+                className="cam-pill"
+                onClick={() => {
+                  tiltRef.current = 0;
+                  revealStartRef.current = performance.now();
+                  setCameraMode('auto');
+                }}
+                title="Replay 2D Top-Down to 3D Side morph"
+              >
+                <RotateCcw size={12} /> Replay 2D→3D
+              </button>
+            </div>
           </div>
           <canvas
             ref={canvasRef}
@@ -526,7 +665,7 @@ export const CodingActivitySection: React.FC = () => {
             className="platform-card"
           >
             <div className="platform-card-top">
-              <GitBranch size={18} />
+              <BrandLogo brand="github" size={22} />
               <ArrowUpRight size={16} />
             </div>
             <h3>GitHub</h3>
@@ -549,7 +688,7 @@ export const CodingActivitySection: React.FC = () => {
             className="platform-card"
           >
             <div className="platform-card-top">
-              <Code2 size={18} />
+              <BrandLogo brand="leetcode" size={22} />
               <ArrowUpRight size={16} />
             </div>
             <h3>LeetCode</h3>
@@ -570,7 +709,7 @@ export const CodingActivitySection: React.FC = () => {
             className="platform-card"
           >
             <div className="platform-card-top">
-              <Terminal size={18} />
+              <BrandLogo brand="geeksforgeeks" size={22} />
               <ArrowUpRight size={16} />
             </div>
             <h3>GeeksforGeeks</h3>
@@ -585,7 +724,7 @@ export const CodingActivitySection: React.FC = () => {
             className="platform-card"
           >
             <div className="platform-card-top">
-              <Cpu size={18} />
+              <BrandLogo brand="skillrack" size={22} />
               <ArrowUpRight size={16} />
             </div>
             <h3>SkillRack</h3>

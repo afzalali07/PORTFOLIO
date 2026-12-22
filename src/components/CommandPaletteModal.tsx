@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { PROFILE, PROJECTS } from '../data/portfolioData';
+import { BrandLogo } from './BrandLogo';
 import {
   askPortfolioConcierge,
   ConciergeAnswer,
@@ -196,7 +197,10 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                   rel="noreferrer"
                   className="cmdk-item"
                 >
-                  <span className="cmdk-item-title">GitHub (@{PROFILE.socials.githubHandle})</span>
+                  <span className="cmdk-link-left">
+                    <BrandLogo brand="github" size={16} />
+                    <span className="cmdk-item-title">GitHub (@{PROFILE.socials.githubHandle})</span>
+                  </span>
                   <ArrowUpRight size={15} />
                 </a>
                 <a
@@ -205,7 +209,10 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                   rel="noreferrer"
                   className="cmdk-item"
                 >
-                  <span className="cmdk-item-title">LinkedIn Profile</span>
+                  <span className="cmdk-link-left">
+                    <BrandLogo brand="linkedin" size={16} />
+                    <span className="cmdk-item-title">LinkedIn Profile</span>
+                  </span>
                   <ArrowUpRight size={15} />
                 </a>
                 <a
@@ -214,7 +221,10 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                   rel="noreferrer"
                   className="cmdk-item"
                 >
-                  <span className="cmdk-item-title">LeetCode (@{PROFILE.socials.leetcodeHandle})</span>
+                  <span className="cmdk-link-left">
+                    <BrandLogo brand="leetcode" size={16} />
+                    <span className="cmdk-item-title">LeetCode (@{PROFILE.socials.leetcodeHandle})</span>
+                  </span>
                   <ArrowUpRight size={15} />
                 </a>
               </div>

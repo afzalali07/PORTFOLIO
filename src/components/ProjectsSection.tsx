@@ -7,7 +7,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
-  Github,
   Heart,
   LayoutGrid,
   Layers,
@@ -20,6 +19,7 @@ import {
   X,
 } from 'lucide-react';
 import { PROJECTS, ProjectItem } from '../data/portfolioData';
+import { BrandLogo } from './BrandLogo';
 
 interface ProjectsSectionProps {
   activeModalSlug: string | null;
@@ -773,7 +773,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   className="cin-icon-btn"
                   title="View GitHub repository"
                 >
-                  <Github size={16} />
+                  <BrandLogo brand="github" size={16} invertDark />
                 </a>
               </div>
 
@@ -817,7 +817,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                         target="_blank"
                         rel="noreferrer"
                       >
-                        <Github size={14} /> GitHub repository
+                        <BrandLogo brand="github" size={14} /> GitHub repository
                       </a>
                     </div>
                   )}
@@ -860,7 +860,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                     rel="noreferrer"
                     className="cin-repo-pill"
                   >
-                    <Github size={15} /> Source code
+                    <BrandLogo brand="github" size={15} invertDark /> Source code
                   </a>
                   <button
                     type="button"

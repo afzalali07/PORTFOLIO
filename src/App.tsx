@@ -8,9 +8,14 @@ import { ProjectsSection } from './components/ProjectsSection';
 import { ToolsAndJourney } from './components/ToolsAndJourney';
 import { CredentialsAndAwards } from './components/CredentialsAndAwards';
 import { ContactAndFooter } from './components/ContactAndFooter';
+import {
+  CustomCursorAndSpotlight,
+  useScrollMotionEngine,
+} from './components/MotionEffects';
 import { PROJECTS } from './data/portfolioData';
 
 export const App: React.FC = () => {
+  useScrollMotionEngine();
   const [activeSectionLabel, setActiveSectionLabel] = useState('Home');
   const [scrollProgress, setScrollProgress] = useState(0);
   const [cmdOpen, setCmdOpen] = useState(false);
@@ -77,7 +82,17 @@ export const App: React.FC = () => {
   const navigateSection = useCallback((id: string) => {
     const el = document.getElementById(id);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const move = () => el.scrollIntoView({ behavior: 'instant', block: 'start' });
+      const documentWithTransition = document as Document & {
+        startViewTransition?: (callback: () => void) => { finished: Promise<void> };
+      };
+      if (documentWithTransition.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        documentWithTransition.startViewTransition(move);
+      } else {
+        document.documentElement.classList.add('is-transitioning-section');
+        window.setTimeout(move, 180);
+        window.setTimeout(() => document.documentElement.classList.remove('is-transitioning-section'), 760);
+      }
     }
   }, []);
 
@@ -93,6 +108,7 @@ export const App: React.FC = () => {
 
   return (
     <div className="portfolio-root">
+      <CustomCursorAndSpotlight />
       <NavbarAndIsland
         activeSectionLabel={activeSectionLabel}
         scrollProgress={scrollProgress}

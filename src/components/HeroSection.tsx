@@ -17,6 +17,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 }) => {
   const [showSplash, setShowSplash] = useState(true);
   const [istTime, setIstTime] = useState('');
+  const [heroParallax, setHeroParallax] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
     const timer = setTimeout(() => setShowSplash(false), 1250);
@@ -79,7 +80,34 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </div>
       )}
 
-      <section id="home" className="ed-hero ed-zone" data-section-label="Home">
+      <section
+        id="home"
+        className="ed-hero ed-zone"
+        data-section-label="Home"
+        onMouseMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          const nx = (e.clientX - rect.left) / rect.width - 0.5;
+          const ny = (e.clientY - rect.top) / rect.height - 0.5;
+          setHeroParallax({ x: nx, y: ny });
+        }}
+        onMouseLeave={() => setHeroParallax({ x: 0, y: 0 })}
+      >
+        {/* Ambient drifting Navy & Amber atmospheric orbs */}
+        <div className="hero-ambient-orbs" aria-hidden="true">
+          <span
+            className="hero-orb hero-orb-amber"
+            style={{
+              transform: `translate3d(${heroParallax.x * -28}px, ${heroParallax.y * -22}px, 0)`,
+            }}
+          />
+          <span
+            className="hero-orb hero-orb-navy"
+            style={{
+              transform: `translate3d(${heroParallax.x * 24}px, ${heroParallax.y * 18}px, 0)`,
+            }}
+          />
+        </div>
+
         <div className="ed-hero-grid">
           {/* Left: Syed editorial intro + CTAs */}
           <div className="ed-hero-intro">
@@ -149,7 +177,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           {/* Right: Hari's taped Polaroid photo + live IST clock over grid paper */}
           <div className="ed-hero-polaroid-col">
             <div className="polaroid-grid-backdrop">
-              <div className="polaroid-card">
+              <div
+                className="polaroid-card"
+                style={{
+                  transform: `perspective(800px) rotateX(${(-heroParallax.y * 10).toFixed(2)}deg) rotateY(${(heroParallax.x * 12).toFixed(2)}deg) rotate(2.2deg)`,
+                }}
+              >
                 <div className="polaroid-tape" aria-hidden="true" />
                 <div className="polaroid-photo-frame">
                   <img

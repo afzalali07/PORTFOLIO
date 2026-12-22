@@ -8,12 +8,14 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import {
+  CONCEPT_SKILLS,
   EDUCATION,
   EXPERIENCE,
   PROFILE,
   TOOLS,
   ToolItem,
 } from '../data/portfolioData';
+import { BrandLogo } from './BrandLogo';
 
 const TOOL_CATEGORIES: ToolItem['category'][] = [
   'Programming Languages',
@@ -96,11 +98,8 @@ export const ToolsAndJourney: React.FC = () => {
                 <div className="tools-marquee-track track-left">
                   {[...row1, ...row1].map((tool, i) => (
                     <div key={`r1-${tool.name}-${i}`} className="tool-chip">
-                      <span
-                        className="tool-badge-circle"
-                        style={{ backgroundColor: `${tool.color}18`, color: tool.color }}
-                      >
-                        {tool.monogram}
+                      <span className="tool-logo-circle">
+                        <BrandLogo brand={tool.logo} size={17} />
                       </span>
                       <span className="tool-chip-name">{tool.name}</span>
                     </div>
@@ -109,11 +108,8 @@ export const ToolsAndJourney: React.FC = () => {
                 <div className="tools-marquee-track track-right">
                   {[...row2, ...row2].map((tool, i) => (
                     <div key={`r2-${tool.name}-${i}`} className="tool-chip">
-                      <span
-                        className="tool-badge-circle"
-                        style={{ backgroundColor: `${tool.color}18`, color: tool.color }}
-                      >
-                        {tool.monogram}
+                      <span className="tool-logo-circle">
+                        <BrandLogo brand={tool.logo} size={17} />
                       </span>
                       <span className="tool-chip-name">{tool.name}</span>
                     </div>
@@ -121,26 +117,35 @@ export const ToolsAndJourney: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <div className="tools-expanded-grid">
-                {TOOL_CATEGORIES.map((category) => (
-                  <div key={category} className="tools-cat-card">
-                    <h3>{category}</h3>
-                    <div className="tools-cat-items">
-                      {TOOLS.filter((t) => t.category === category).map((tool) => (
-                        <div key={tool.name} className="tool-grid-item">
-                          <span
-                            className="tool-badge-circle"
-                            style={{ backgroundColor: `${tool.color}18`, color: tool.color }}
-                          >
-                            {tool.monogram}
-                          </span>
-                          <span>{tool.name}</span>
-                        </div>
-                      ))}
+              <>
+                <div className="tools-expanded-grid">
+                  {TOOL_CATEGORIES.map((category) => (
+                    <div key={category} className="tools-cat-card">
+                      <h3>{category}</h3>
+                      <div className="tools-cat-items">
+                        {TOOLS.filter((t) => t.category === category).map((tool) => (
+                          <div key={tool.name} className="tool-grid-item">
+                            <span className="tool-logo-circle">
+                              <BrandLogo brand={tool.logo} size={16} />
+                            </span>
+                            <span>{tool.name}</span>
+                          </div>
+                        ))}
+                      </div>
                     </div>
+                  ))}
+                </div>
+                <div className="tools-concepts-bar">
+                  <span className="tools-concepts-label">Core Architecture & AI Concepts:</span>
+                  <div className="tools-concepts-pills">
+                    {CONCEPT_SKILLS.map((skill) => (
+                      <span key={skill} className="tools-concept-pill">
+                        {skill}
+                      </span>
+                    ))}
                   </div>
-                ))}
-              </div>
+                </div>
+              </>
             )}
           </div>
         </div>
@@ -291,19 +296,19 @@ export const ToolsAndJourney: React.FC = () => {
               {/* Link Chips */}
               <div className="journey-chips">
                 <a href={PROFILE.socials.github} target="_blank" rel="noreferrer">
-                  GitHub <ArrowUpRight size={14} />
+                  <BrandLogo brand="github" size={15} /> GitHub <ArrowUpRight size={14} />
                 </a>
                 <a href={PROFILE.socials.linkedin} target="_blank" rel="noreferrer">
-                  LinkedIn <ArrowUpRight size={14} />
+                  <BrandLogo brand="linkedin" size={15} /> LinkedIn <ArrowUpRight size={14} />
                 </a>
                 <a href={PROFILE.socials.leetcode} target="_blank" rel="noreferrer">
-                  LeetCode <ArrowUpRight size={14} />
+                  <BrandLogo brand="leetcode" size={15} /> LeetCode <ArrowUpRight size={14} />
                 </a>
                 <a href={PROFILE.socials.gfg} target="_blank" rel="noreferrer">
-                  GeeksforGeeks <ArrowUpRight size={14} />
+                  <BrandLogo brand="geeksforgeeks" size={15} /> GeeksforGeeks <ArrowUpRight size={14} />
                 </a>
                 <a href={PROFILE.socials.skillrack} target="_blank" rel="noreferrer">
-                  SkillRack <ArrowUpRight size={14} />
+                  <BrandLogo brand="skillrack" size={15} /> SkillRack <ArrowUpRight size={14} />
                 </a>
                 <a href={PROFILE.resumeUrl} download className="chip-primary">
                   Résumé <FileDown size={14} />

@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { ArrowUp, ArrowUpRight, Check, Eraser, FileDown, PenTool, Send } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
+import { BrandLogo } from './BrandLogo';
 
 interface ContactAndFooterProps {
   onNavigateSection: (id: string) => void;
@@ -313,19 +314,19 @@ export const ContactAndFooter: React.FC<ContactAndFooterProps> = ({
               </p>
               <div className="ed-footer-socials">
                 <a href={PROFILE.socials.github} target="_blank" rel="noreferrer">
-                  GitHub <ArrowUpRight size={13} />
+                  <BrandLogo brand="github" size={14} invertDark /> GitHub <ArrowUpRight size={13} />
                 </a>
                 <a href={PROFILE.socials.linkedin} target="_blank" rel="noreferrer">
-                  LinkedIn <ArrowUpRight size={13} />
+                  <BrandLogo brand="linkedin" size={14} /> LinkedIn <ArrowUpRight size={13} />
                 </a>
                 <a href={PROFILE.socials.leetcode} target="_blank" rel="noreferrer">
-                  LeetCode <ArrowUpRight size={13} />
+                  <BrandLogo brand="leetcode" size={14} /> LeetCode <ArrowUpRight size={13} />
                 </a>
                 <a href={PROFILE.socials.gfg} target="_blank" rel="noreferrer">
-                  GFG <ArrowUpRight size={13} />
+                  <BrandLogo brand="geeksforgeeks" size={14} /> GFG <ArrowUpRight size={13} />
                 </a>
                 <a href={PROFILE.socials.skillrack} target="_blank" rel="noreferrer">
-                  SkillRack <ArrowUpRight size={13} />
+                  <BrandLogo brand="skillrack" size={14} /> SkillRack <ArrowUpRight size={13} />
                 </a>
               </div>
             </div>
@@ -374,7 +375,7 @@ export const ContactAndFooter: React.FC<ContactAndFooterProps> = ({
             <button
               type="button"
               className="ed-back-top"
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              onClick={() => onNavigateSection('home')}
             >
               Back to top <ArrowUp size={14} />
             </button>
