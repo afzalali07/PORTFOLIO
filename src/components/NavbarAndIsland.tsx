@@ -127,10 +127,10 @@ export const NavbarAndIsland: React.FC<NavbarAndIslandProps> = ({
               type="button"
               className="island-ai-btn"
               onClick={() => onOpenCommandMenu('ai')}
-              title="Ask Afzal's Portfolio AI"
+              title="Ask about Afzal"
             >
               <Sparkles size={13} />
-              <span>Ask AI</span>
+              <span>Ask about Afzal</span>
             </button>
           </div>
 
@@ -174,7 +174,7 @@ export const NavbarAndIsland: React.FC<NavbarAndIslandProps> = ({
                   onOpenCommandMenu('ai');
                 }}
               >
-                <Sparkles size={14} /> Ask Portfolio AI
+                <Sparkles size={14} /> Ask about Afzal
               </button>
               <button
                 type="button"

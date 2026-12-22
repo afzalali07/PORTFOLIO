@@ -141,7 +141,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 className="ed-btn-ai"
                 onClick={onOpenAiConcierge}
               >
-                <Sparkles size={14} /> Ask Afzal AI
+                <Sparkles size={14} /> Ask about Afzal
               </button>
             </div>
           </div>

@@ -7,7 +7,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
-  Heart,
   LayoutGrid,
   Layers,
   MoreHorizontal,
@@ -194,19 +193,6 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
   const leaveTimerRef = useRef<number | null>(null);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50 });
   const [optionsOpen, setOptionsOpen] = useState(false);
-  const [likesMap, setLikesMap] = useState<Record<string, { count: number; liked: boolean }>>(() => {
-    try {
-      const saved = localStorage.getItem('afzal_project_likes');
-      if (saved) return JSON.parse(saved);
-    } catch {
-      // ignore storage errors
-    }
-    const init: Record<string, { count: number; liked: boolean }> = {};
-    PROJECTS.forEach((p, idx) => {
-      init[p.slug] = { count: 14 + idx * 3, liked: false };
-    });
-    return init;
-  });
 
   const filteredProjects =
     filter === 'All'
@@ -317,25 +303,6 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
       document.body.style.overflow = '';
     };
   }, [modalProject, onCloseProject]);
-
-  const toggleLike = (slug: string) => {
-    setLikesMap((prev) => {
-      const curr = prev[slug] ?? { count: 12, liked: false };
-      const next = {
-        ...prev,
-        [slug]: {
-          count: curr.liked ? curr.count - 1 : curr.count + 1,
-          liked: !curr.liked,
-        },
-      };
-      try {
-        localStorage.setItem('afzal_project_likes', JSON.stringify(next));
-      } catch {
-        // ignore
-      }
-      return next;
-    });
-  };
 
   const renderInlineDemo = (project: ProjectItem) => {
     if (project.interactiveDemo === 'achuppori') return <AchupporiMiniDemo />;
@@ -790,19 +757,6 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
 
                   {optionsOpen && (
                     <div className="cin-options-dropdown">
-                      <button
-                        type="button"
-                        onClick={() => toggleLike(modalProject.slug)}
-                      >
-                        <Heart
-                          size={14}
-                          fill={likesMap[modalProject.slug]?.liked ? '#ef4444' : 'none'}
-                          color={likesMap[modalProject.slug]?.liked ? '#ef4444' : 'currentColor'}
-                        />
-                        <span>
-                          Like ({likesMap[modalProject.slug]?.count ?? 14})
-                        </span>
-                      </button>
                       {modalProject.liveUrl && (
                         <a
                           href={modalProject.liveUrl}
@@ -862,19 +816,6 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   >
                     <BrandLogo brand="github" size={15} invertDark /> Source code
                   </a>
-                  <button
-                    type="button"
-                    className={`cin-like-pill ${
-                      likesMap[modalProject.slug]?.liked ? 'is-liked' : ''
-                    }`}
-                    onClick={() => toggleLike(modalProject.slug)}
-                  >
-                    <Heart
-                      size={14}
-                      fill={likesMap[modalProject.slug]?.liked ? 'currentColor' : 'none'}
-                    />
-                    <span>{likesMap[modalProject.slug]?.count ?? 14}</span>
-                  </button>
                 </div>
 
                 <div className="cin-tech-row">

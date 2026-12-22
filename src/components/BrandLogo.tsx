@@ -120,6 +120,9 @@ const SIMPLE_ICON_MAP: Partial<Record<BrandLogoKey, SimpleIcon>> = {
 };
 
 const LOCAL_ASSET_MAP: Partial<Record<BrandLogoKey, string>> = {
+  java: '/assets/logos/java.svg',
+  vscode: '/assets/logos/vscode.svg',
+  linkedin: '/assets/logos/linkedin.svg',
   sql: '/assets/logos/azuresqldatabase.svg',
   // ChromaDB has no distinct official icon in Simple Icons. Use its official wordmark asset.
   chromadb: '/assets/logos/chroma.ico',

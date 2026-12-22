@@ -45,7 +45,7 @@ export function askPortfolioConcierge(rawQuery: string): ConciergeAnswer {
     return q.split(/\s+/).some((w) => w.length > 2 && haystack.includes(w));
   });
 
-  if (q.includes('gen ai') || q.includes('genai') || q.includes('rag') || q.includes('llm') || q.includes('ai')) {
+  if (q.includes('gen ai') || q.includes('genai') || q.includes('rag') || q.includes('llm') || /\bai\b/.test(q)) {
     return {
       answer:
         'Afzal specializes in applied Generative AI and anomaly detection: he extended Documind AI (RAG over PDF/Word/Excel with ChromaDB, FastAPI, AI Agents, and 29 pytest tests), engineered PayGuard AI (Isolation Forest pre-payment fraud layer in FastAPI + Next.js), and built 5 end-to-end Gen AI models (GPT-2 fine-tuning, Stable Diffusion, Pix2Pix cGAN, VGG19 Style Transfer, Markov Chain) as a Generative AI Intern at Prodigy Infotech.',
@@ -101,7 +101,7 @@ export function askPortfolioConcierge(rawQuery: string): ConciergeAnswer {
 
   if (q.includes('contact') || q.includes('hire') || q.includes('email') || q.includes('resume') || q.includes('leetcode') || q.includes('github')) {
     return {
-      answer: `Afzal is ${PROFILE.availability.toLowerCase()} in ${PROFILE.location}. He has solved 500+ LeetCode problems (@${PROFILE.socials.leetcodeHandle}) and builds actively on GitHub (@${PROFILE.socials.githubHandle}). Reach him directly at ${PROFILE.email}.`,
+      answer: `Afzal is ${PROFILE.availability.toLowerCase()} in ${PROFILE.location}. He has solved nearly 500 LeetCode problems (@${PROFILE.socials.leetcodeHandle}) and builds actively on GitHub (@${PROFILE.socials.githubHandle}). Reach him directly at ${PROFILE.email}.`,
       citations: [
         { label: 'Send a Note', actionType: 'section', target: 'contact' },
         { label: 'Coding Activity', actionType: 'section', target: 'github-activity' },

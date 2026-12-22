@@ -333,8 +333,9 @@ export const CodingActivitySection: React.FC = () => {
         const rows = 7;
 
         const topOriginX = 87;
-        const topStep = 15.2;
-        const sqHalf = 6.0;
+        // Fit however many weeks the API returns inside the canvas width.
+        const topStep = Math.min(15.2, (W - topOriginX - 14) / cols);
+        const sqHalf = topStep * 0.395;
 
         const stepX = 8.25;
         const stepY = 4.35;
@@ -693,7 +694,7 @@ export const CodingActivitySection: React.FC = () => {
             </div>
             <h3>LeetCode</h3>
             <p className="platform-stat">
-              {leetcodeData ? `${leetcodeData.totalSolved} Solved` : '494+ Solved'}
+              {leetcodeData ? `${leetcodeData.totalSolved} Solved` : 'Nearly 500 solved'}
             </p>
             <span className="platform-sub">
               {leetcodeData

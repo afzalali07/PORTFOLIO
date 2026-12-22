@@ -94,7 +94,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
       className="cmdk-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label="Command menu and AI portfolio concierge"
+      aria-label="Command menu and questions about Afzal"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -115,7 +115,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
               className={`cmdk-tab ${mode === 'ai' ? 'is-active' : ''}`}
               onClick={() => setMode('ai')}
             >
-              <Sparkles size={14} /> Ask Afzal AI
+              <Sparkles size={14} /> Ask about Afzal
             </button>
           </div>
           <button type="button" className="cmdk-esc-btn" onClick={onClose}>
@@ -248,7 +248,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                 placeholder="Ask about Afzal’s RAG projects, Spring Boot APIs, 9.54 CGPA, or certs…"
                 className="cmdk-input"
               />
-              <button type="submit" className="cmdk-ai-send" aria-label="Ask AI">
+              <button type="submit" className="cmdk-ai-send" aria-label="Ask">
                 <Send size={15} />
               </button>
             </form>
@@ -268,7 +268,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
 
             <div className="cmdk-ai-response">
               <div className="cmdk-ai-response-label">
-                <Sparkles size={13} /> Grounded Portfolio Answer
+                <Sparkles size={13} /> From this portfolio
               </div>
               <p className="cmdk-ai-answer">{aiResult.answer}</p>
               <div className="cmdk-ai-citations">
